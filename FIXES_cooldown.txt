@@ -1,0 +1,31 @@
+FIXES - send cooldown (msg_sender / msg_manager / campaign engine)
+===================================================================
+
+Why messages went out with no cooldown
+--------------------------------------
+1) Two senders per campaign. src/server/campaign-engine.server.ts ticks every 250 ms and, with
+   GATEWAY_SENDER_ONLY = true, spawned `msg_sender.py --once` for every running campaign, while
+   msg_manager.py ALSO ran a continuous msg_sender.py for it.
+   -> tick() now returns early when GATEWAY_SENDER_ONLY. "Run Once" (executeCampaign) still works.
+2) on_ready fires again after every gateway reconnect, and the old code created a fresh set of
+   loops each time, so the send rate stacked up with every reconnect.
+   -> workers start once (_started guard).
+3) Restarts skipped the cooldown. Orphaned senders (own session) survived a manager restart and a
+   new manager spawned another; any sender restart sent immediately; edits to a running campaign
+   never reached the sender.
+   -> CooldownGate per channel; the last attempt is persisted in .msg_last_<campaign>.json and
+      marked BEFORE each send, so failed/slow/rate-limited sends and restarts cannot shorten it.
+   -> one sender per campaign (flock on .msg_sender_<campaign>.lock, exit code 3 if taken),
+      msg_manager singleton (second copy stands by), orphan reaper, restart on settings change.
+4) Unit fallback: msg_manager read a missing/unknown delay_unit as SECONDS (so "1" = 1 second);
+   now it is minutes, matching the DB default and the Node engine.
+
+Dashboard countdown: the sender now writes campaigns.next_run_at after each attempt.
+
+Verify (needs your real setup, not run here)
+--------------------------------------------
+- python app.py, start a campaign at 1 minute; .msg_sender_<campaign>.log must show
+  "every 60s (min gap enforced)" and exactly one "worker started" line per channel.
+- `pgrep -af msg_sender.py` -> one process per running campaign.
+- Resuming inside the cooldown waits out the remainder. To force an instant first send, delete
+  .msg_last_<campaign>.json before resuming.

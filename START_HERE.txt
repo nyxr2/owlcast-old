@@ -1,0 +1,19 @@
+NYXHOST - START HERE
+===================
+
+1. Extract this ZIP.
+2. Open the single extracted folder named Nyxhost.
+3. Install Python 3.11 and Node.js 20 or newer.
+4. Open a terminal in this Nyxhost folder.
+5. Install Python dependencies (the current local backend uses only the Python standard library):
+      python -m pip install -r requirements.txt
+6. Start the application:
+      python app.py
+7. Open http://127.0.0.1:3000
+
+The Node.js frontend dependencies are installed automatically by app.py on first start.
+You can also run `npm install` manually from this folder.
+
+Important: this package's current Python backend is the local SQLite/auth API. It does
+not currently contain a connected discord.py-self account engine. requirements.txt
+therefore does not list discord.py-self as an unused dependency.

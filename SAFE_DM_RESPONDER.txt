@@ -1,0 +1,42 @@
+SAFE DM AUTO-RESPONDER (v18.3-safe)
+===================================
+
+What happens when you turn the switch ON
+----------------------------------------
+1. Settings saved to owlcast.db (message, cooldown, mode, whitelist, first_only).
+2. dm_manager.py sees auto_reply_enabled=1 and launches dm_responder_safe.py.
+3. Responder only answers 1-on-1 DMs that arrive AFTER it started.
+4. Switch OFF stops that process within a few seconds.
+
+Modes
+-----
+  all        — reply to every new DM (subject to cooldown / first-only)
+  whitelist  — only reply when the incoming message contains a whitelist phrase
+  new_user   — only reply to peers this account has never replied to before
+
+First Reply Only (DM Once Only)
+-------------------------------
+When enabled for an account:
+  - After a successful reply, the peer id is stored in dm_reply_history
+  - That account will never auto-reply to that peer again
+  - A different connected account can still reply once (history is per account)
+  - Survives restarts (SQLite)
+
+Requirements
+------------
+  pip install discord.py-self
+  (no cryptography package)
+
+Run
+---
+  python app.py
+
+Logs
+----
+  .dm_responder_<account_id>.log
+  .dm_manager_status.json
+
+Manual
+------
+  python dm_responder_safe.py --token "USER_TOKEN" --message "hi" \\
+    --cooldown 60 --mode all --first-only --account-id ACC_ID --db owlcast.db

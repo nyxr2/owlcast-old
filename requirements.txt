@@ -1,0 +1,5 @@
+# Nyxhost Python dependencies
+# Safe DM responder + manager:
+discord.py-self>=2.0.0
+# cryptography is NO LONGER required — dm_manager uses pure-Python AES-GCM
+# Install Node.js deps separately: npm install

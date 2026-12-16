@@ -1,0 +1,19 @@
+Nyxhost Safe DM v18.9 — auto-responder modes actually apply
+
+Bugs:
+  1) Changing Whitelist / Reply Once / New User while the responder was already
+     running did nothing — dm_manager never restarted the process, so old flags
+     stayed live (replied to every DM).
+  2) Checkbox changes only updated React state until you hit Save; easy to think
+     whitelist was on when the process still had mode=all.
+
+Fixes:
+  - dm_manager config fingerprint: mode + whitelist + once + message + first_only
+    → any change restarts that account's responder within a few seconds
+  - Mutual exclusion enforced in manager spawn args
+  - UI: flipping a mode checkbox while auto-reply is ON immediately persists
+    and restarts the responder (toast: Auto-reply options updated)
+
+Whitelist only replies when the incoming DM contains one of your words.
+Reply Once = one reply per peer this session.
+New User = one reply per peer ever (DB history).

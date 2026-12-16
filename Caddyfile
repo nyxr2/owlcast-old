@@ -1,0 +1,7 @@
+# Reverse proxy with automatic HTTPS (VPS / server with ports 80 and 443 open).
+# 1) Point your domain's DNS A/AAAA record at this server.
+# 2) Put NYXHOST_DOMAIN=yourdomain.com in .env  (and export it for Caddy:  export NYXHOST_DOMAIN=yourdomain.com)
+# 3) Run:  caddy run --config Caddyfile     (python app.py must be running too)
+{$NYXHOST_DOMAIN} {
+	reverse_proxy 127.0.0.1:3000
+}

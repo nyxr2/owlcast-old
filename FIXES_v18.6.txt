@@ -1,0 +1,20 @@
+Nyxhost Safe DM v18.6
+
+DM auto-reply — constant
+  Unrestricted mode (no Reply Once / New User / Whitelist) now uses cooldown=0.
+  Every incoming DM is answered immediately, including rapid-fire messages from the same person.
+
+Channel campaigns — gateway only (no more account lock from site)
+  Root cause of site bans vs plain script: Node was POSTing to Discord REST with the
+  user token (burst, no gateway session). Plain scripts use discord.py-self Client + tasks.loop.
+
+  New path:
+    msg_manager.py  watches campaigns with status=running
+    msg_sender.py   discord.py-self Client + tasks.loop (same style as your working script)
+    multi-channel, multi-message rotate, jitter, invisible presence
+    one process per campaign → multi-user via multiple accounts/campaigns
+
+  app.py starts msg_manager alongside dm_manager.
+  campaign-engine Node REST sends are disabled (GATEWAY_SENDER_ONLY).
+
+UI mutual exclusion + row layout from 18.5 still apply.

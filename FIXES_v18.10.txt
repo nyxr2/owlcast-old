@@ -1,0 +1,11 @@
+Nyxhost Safe DM v18.10
+
+1) Reply Only New User
+   Now checks the real DM channel history for any prior message FROM YOU.
+   If you already talked to them, they are skipped and recorded so they
+   are not treated as new again. First-time contacts still get one reply.
+
+2) Run Once (was Run Now)
+   Button renamed. Spawns msg_sender.py --once: one message per channel,
+   then exits. Uses the same gateway client as continuous campaigns.
+   Toast shows sent/failed counts from the one-shot run.

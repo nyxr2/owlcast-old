@@ -1,0 +1,13 @@
+{
+  "available": true,
+  "reason": "",
+  "accounts": {
+    "118b404c-8337-43ac-addc-68c672e52df5": {
+      "state": "connected",
+      "lastError": "",
+      "pid": 13597,
+      "username": "cabybara61"
+    }
+  },
+  "updated_at": 1796765387.2566204
+}

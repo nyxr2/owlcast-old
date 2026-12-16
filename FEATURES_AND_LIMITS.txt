@@ -1,0 +1,46 @@
+NYXHOST — CHANGE NOTES
+=====================
+
+BRANDING
+- Default site name is Nyxhost.
+- The admin site-name field cannot save an empty value; the backend falls back to Nyxhost.
+- Old Owlcast site-name values migrate to Nyxhost.
+
+AUTHENTICATION
+- Signup supports Gmail and Microsoft consumer email domains.
+- Temporary/disposable provider domains are rejected by the domain allowlist.
+- Plus aliases and dots in the email local part are rejected; domain dots such as .com and .co.uk remain valid.
+- Referral code is optional at registration and is validated by the SQLite API.
+
+REFERRALS
+- Each existing and new account receives a unique referral code.
+- Referral reward days are configured in Admin > Referrals.
+- Successful referred registrations are recorded in referral_transactions.
+- The referring profile receives the configured dashboard access duration.
+
+REDEEM CODES
+- Admin > Redeem Codes creates a code with max uses and access days.
+- Codes can be deleted by an administrator.
+- The API enforces per-account one-use and the global use limit transactionally.
+- Redeem use is recorded in redeem_transactions and extends access_until.
+
+ACCOUNT STATUS
+- Admin > Users supports temporary suspension (days) and permanent suspension (0 days), unsuspension, and account deletion.
+- Suspended accounts see an account-status screen on every route except the public homepage.
+- Server functions and the local REST API also reject suspended accounts.
+
+DASHBOARD NAVIGATION
+- The three-dot menu has Features (Dashboard, Refer, Quest Completer), Others (Account, Redeem), and a red Logout action.
+- Quest Completer has its own dashboard launch panel and a separate theme-colour control.
+
+QUEST COMPLETER — IMPORTANT INTEGRATION LIMIT
+- Account selection and quest timer records are database-backed.
+- Timers use stored start timestamps and remaining_seconds, so countdowns remain accurate after refresh.
+- Start All starts every unfinished quest record for the selected account.
+- The uploaded project did not include a Discord Quest discovery/synchronization service. This update does not invent one or falsely report real Discord quest completion.
+- A trusted quest-feed integration must insert eligible records into quest_tasks with user_id, account_id, name, target_seconds, remaining_seconds, started_at, status, and created_at.
+
+DATABASE
+- New tables are created automatically by local_backend.py at startup.
+- Existing profiles receive referral codes during the schema upgrade.
+- Back up owlcast.db before replacing or moving an existing installation.

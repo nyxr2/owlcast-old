@@ -1,0 +1,25 @@
+FIXES (this build)
+==================
+
+1) dashboard.tsx JSX parse error
+   - Extra </div> after the "Ping on notify" block closed the <form> too early.
+   - Removed the stray closing tag. Vite/oxc now parses the route cleanly.
+
+2) Webhook disappears on Turn off + Refresh
+   - Root cause: OFF was implemented by writing dm_webhook_url = "" so a refresh
+     had nothing to restore. UI copy already said the URL would be kept.
+   - Fix (no schema migration):
+       * ON  → store plain https://discord.com/api/webhooks/...
+       * OFF → store __OFF__https://discord.com/api/webhooks/...
+     Python (dm_webhook.load_notify_cfg) only treats values that start with "http"
+     as active, so __OFF__… is silent. Client strips the prefix for the input
+     field and sets the switch from the parse result.
+   - Touch points: parseStoredNotifyUrl / encodeNotifyUrl helpers, account load,
+     account select, toggle, save form, updateAccountNotifyFn validator.
+
+How to verify
+-------------
+1. Paste a webhook URL, turn switch ON, Save, refresh → still ON with URL.
+2. Turn switch OFF, refresh → still shows the same URL, switch OFF, no notify fires.
+3. Turn switch ON again → same URL, notifies resume.
+4. Clear the URL field and Save → fully cleared (no prefix either).

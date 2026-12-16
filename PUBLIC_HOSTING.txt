@@ -1,0 +1,28 @@
+NYXHOST - PUBLIC HOSTING (your domain)
+======================================
+
+Public mode is switched on by ONE setting: NYXHOST_DOMAIN. Nothing is hard-coded.
+
+1. Copy .env.example to .env and set   NYXHOST_DOMAIN=yourdomain.com
+2. Start:  python app.py        (prints the admin login - change it after logging in)
+3. Publish port 3000 with ONE of:
+   a) Cloudflare Tunnel (no open ports, works on Termux / home PC)  -> cloudflared-config.example.yml
+   b) Caddy on a VPS (automatic HTTPS)                              -> Caddyfile
+   Only port 3000 is published. The database API stays on 127.0.0.1 and is reached through the
+   site itself (/auth/v1, /rest/v1 are proxied by the web server on the same domain).
+
+What public mode changes automatically
+- Random per-install service-role key (the old fixed key is gone; it let anyone read all data).
+- API and web server bind to 127.0.0.1 only.
+- CORS locked to https://yourdomain.com.
+- Login limited to 10 attempts/min per IP, sign-up 5/hour per IP, request body capped at 2 MB.
+- The documented default admin password is replaced (new one printed + saved to admin-password.txt).
+- Host header allow-list for your domain; HMR websocket disabled.
+
+Keep running 24/7: the quest worker and the message scheduler run inside this server, so the host
+(VPS, or Termux with termux-wake-lock) must stay on. Back up owlcast.db and .owlcast-secrets.json.
+
+Notes
+- Uses the Vite server (as before). It is fine behind Cloudflare/Caddy for a modest number of users.
+- Visitors store Discord tokens on YOUR server: keep the server updated and the secrets file private.
+- Discord's terms prohibit this kind of automation; user accounts can be actioned.

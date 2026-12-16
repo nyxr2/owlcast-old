@@ -1,0 +1,86 @@
+NYXHOST FULL-SITE UPDATE
+=======================
+
+IMPORTANT: stop the old Nyxhost process and replace the OLD project folder with this entire
+extracted owlcastp folder. Do not copy only selected files. The screenshot showing no Theme
+colour field means the browser was still running the old admin.tsx build/source.
+
+Windows PowerShell (from the extracted owlcastp folder):
+  npm install
+  npm run build
+  python app.py
+
+Linux / macOS / Termux (from the extracted owlcastp folder):
+  npm install
+  npm run build
+  python3 app.py
+
+Open http://127.0.0.1:3000/admin and select Settings. You should see Theme colour and
+Logo upload below Currency. Hard-refresh the browser after replacing the folder.
+
+The development launcher `python app.py` serves the Vite development site on port 3000.
+`npm run build` creates the production frontend in `dist/`; use `npm run preview` to preview
+the built frontend. The Python local API is on port 54321.
+
+SQLite upsert now targets each table's actual primary key; site_settings uses `key`.
+Save failures display the actual API error instead of hiding it behind a generic message.
+
+------------------------------------------------------------------------------
+v9 full — Discord in footer + menu, AbortError silence
+------------------------------------------------------------------------------
+- New: src/components/owlcast/SiteFooter.tsx
+  Docs · FAQ · Changelog · Discord · Sign In/Dashboard
+  Discord URL from site_settings.discord_invite_url (fallback https://discord.gg/)
+
+- Wired into:
+  src/routes/index.tsx
+  src/routes/docs.tsx
+  src/routes/faq.tsx
+  src/routes/changelog.tsx
+  src/routes/tickets.tsx
+  src/routes/_authenticated/dashboard.tsx (keeps Quest Completer / Admin / lang switcher)
+
+- UserMenu → Others category: Discord link added
+
+- src/lib/error-capture.ts: AbortError / "This operation was aborted" (srvx client
+  disconnect under Termux) is filtered — no more 500 log spam from navigation cancels.
+
+Set invite once in Admin → Settings (key: discord_invite_url).
+
+------------------------------------------------------------------------------
+Quest Completer fix - server-side worker
+------------------------------------------------------------------------------
+- NEW  src/server/quest-engine.server.ts   background worker (runs without the browser)
+- NEW  src/lib/quest-types.ts              shared types
+- CHANGED src/server.ts                    boots the engine with the server
+- CHANGED src/server/dashboard.functions.ts  list/start/stop functions; client-driven
+                                           enroll/advance functions removed
+- CHANGED src/routes/_authenticated/quests.tsx  live read-only view + Start/Stop remote control
+- CHANGED local_backend.py                 new quest_tasks columns (auto-migrated)
+- CHANGED app.py                           engine keep-alive + process supervisor
+Replace the project folder (keep owlcast.db and .owlcast-secrets.json), then: python app.py
+
+------------------------------------------------------------------------------
+Campaign sending fix - server-side scheduler
+------------------------------------------------------------------------------
+- NEW  src/server/campaign-engine.server.ts  sends due campaigns from the server every 2s
+- CHANGED src/server/dashboard.functions.ts  Run Now now calls the shared server send routine
+- CHANGED src/routes/_authenticated/dashboard.tsx  browser auto-cast timer removed (page only
+          displays state; it is polled every 5s)
+- CHANGED src/server.ts  boots the campaign engine with the server
+Campaigns now keep sending with the browser closed, as long as `python app.py` is running.
+Suspended / expired accounts are skipped; hard errors push next_run_at back (no hot loop).
+
+Quest list: completed and expired quests are no longer shown; a quest that expires while running
+is marked 'expired' quietly (no error banner) and stops.
+
+Cooldown accuracy: scheduler checks every 250ms (was 2s) and the next send is timed from the START
+of the previous cycle, so a 1-second cooldown sends about once per second. Pausing during a send no
+longer gets overwritten back to running.
+
+------------------------------------------------------------------------------
+Public hosting
+------------------------------------------------------------------------------
+See PUBLIC_HOSTING.txt. New: .env.example (NYXHOST_DOMAIN), Caddyfile, cloudflared-config.example.yml.
+CHANGED: app.py (public mode, random secrets), local_backend.py (hardening), vite.config.ts
+(host allow-list + same-origin API proxy).

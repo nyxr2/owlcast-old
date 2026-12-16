@@ -1,0 +1,12 @@
+# Cloudflare Tunnel: no open ports, free HTTPS - works from Termux or a home PC.
+# 1) Add your domain to Cloudflare, then:  cloudflared tunnel login
+# 2) cloudflared tunnel create nyxhost
+# 3) cloudflared tunnel route dns nyxhost yourdomain.com
+# 4) Copy this file to ~/.cloudflared/config.yml, fill in the two values, then: cloudflared tunnel run nyxhost
+# 5) In .env set:  NYXHOST_DOMAIN=yourdomain.com   and   NYXHOST_CLIENT_IP_HEADER=cf-connecting-ip
+tunnel: <TUNNEL-ID>
+credentials-file: /path/to/<TUNNEL-ID>.json
+ingress:
+  - hostname: yourdomain.com
+    service: http://127.0.0.1:3000
+  - service: http_status:404

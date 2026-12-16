@@ -1,0 +1,18 @@
+Nyxhost Safe DM v18.7
+
+msg_sender.py rewritten to match the working multi-channel selfbot pattern:
+
+  class SelfBot(discord.Client)
+  one independent @tasks.loop(seconds=N) PER channel
+  simple send_message(channel_id, message, label)
+  no typing simulation
+  no presence / invisible
+  no jitter
+  no inter-channel delay
+
+Site still supports multiple channels (one loop each) and a message list
+(rotated on each send). Campaign delay → loop interval for every channel
+in that campaign.
+
+msg_manager / app.py / DM constant-reply / UI mutual exclusion unchanged
+from 18.6.

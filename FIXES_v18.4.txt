@@ -1,0 +1,26 @@
+Nyxhost Safe DM v18.4 — fixes
+
+1) DM responder no longer dies after one reply
+   - on_message fully wrapped; transient HTTP errors (403/429/5xx) no longer close the client
+   - only hard 401 stops the process
+   - send lock prevents double-fires
+   - gateway disconnect/resume logged; discord.py reconnects
+
+2) New "Reply Once" control (under Reply Only New User)
+   - Session-scoped: each peer gets at most one reply while the process is alive
+   - Resets when you toggle auto-reply off/on (or process restarts)
+   - Does NOT write permanent SQLite history (unlike First Reply Only under Whitelist)
+   - Backend flag: auto_reply_once + --reply-once
+
+3) Safe channel sender: msg_sender.py
+   - discord.py-self Client + interval sweep (gateway), not raw REST bursts
+   - Multi-channel, multi-message rotate/random, jitter, typing sim, invisible presence
+   - One process per account — multi-user site already supports multiple discord_accounts
+   - Example:
+       python msg_sender.py --token "..." --channels 111,222,333 --message "hi" --interval 90 --jitter 0.25
+       python msg_sender.py --token "..." --channels-file channels.txt --messages-file msgs.txt --interval 120
+
+4) Schema
+   - local_backend auto-migrates auto_reply_once INTEGER DEFAULT 0
+
+5) Existing First Reply Only (permanent DB history) and modes (all / new_user / whitelist) unchanged.

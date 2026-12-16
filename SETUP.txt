@@ -1,0 +1,99 @@
+# Nyxhost — local SQLite edition
+
+## Start
+
+Requirements: Python 3 and Node.js 20+ with npm.
+
+Run from this folder:
+
+```bash
+python app.py
+```
+
+Open `http://127.0.0.1:3000`.
+
+The launcher starts the original Vite/TanStack application and a local API
+implemented in Python. The API stores accounts, profiles, Discord accounts,
+campaigns, activity logs, roles, tickets, referrals, redeem codes, account suspensions,
+and quest timer records in `owlcast.db` (SQLite), created automatically beside `app.py`. No hosted Supabase project, Docker, Supabase CLI,
+or `.env` credentials are needed.
+
+## First run
+
+Use the site's existing Create Free Account flow. Accounts and data remain on
+this device in `owlcast.db`. Keep a backup of that file.
+
+To grant admin access to an account, run:
+
+```bash
+python make_admin.py your-email@example.com
+```
+
+## Notes
+
+- The original React components, CSS, SVG/Lucide icons, page layouts and
+  frontend interactions are retained; no UI redesign was made.
+- The Supabase JavaScript client remains only as a client-side protocol
+  library. Its requests are served by the bundled local Python/SQLite API;
+  there is no Supabase cloud connection.
+- The included local API is intended for development and local/private use.
+  Do not expose its service-role configuration or development server publicly.
+- Back up `owlcast.db` before replacing or moving the project folder.
+
+## Admin
+
+The local launcher creates `admin@gmail.com` on first run if it does not already
+exist. The initial password is `admin@211707`. Change it immediately after the
+first login. Admin panel: `http://127.0.0.1:3000/admin`.
+
+## Local API connectivity
+
+The launcher binds the SQLite API to all network interfaces and advertises the
+machine's LAN address to the browser. This fixes `Failed to fetch` when the
+site is opened from a phone or another computer on the same network. Keep the
+API port (54321) private to your LAN.
+
+## Quest Completer (server-side worker)
+
+Quests are run by a background engine inside the Nyxhost server (src/server/quest-engine.server.ts),
+not by the browser tab:
+
+- Start marks the quest `running` in SQLite; the server worker does the rest.
+- Closing the tab, refreshing, or going offline does NOT stop it, and opening the page never
+  starts or restarts anything - it only reads the real state.
+- Progress and completion come only from Discord's own responses (and a periodic re-read of
+  /quests/@me). Nothing is counted or completed locally.
+- `enroll` is only called when Discord says the quest is not enrolled yet. If Discord rate limits
+  (HTTP 429), the worker waits `retry_after` and resumes by itself; the page shows the countdown.
+- `python app.py` keeps the engine alive (it pings the site and restarts crashed processes). The
+  machine running it must stay on / awake (on Termux: use `termux-wake-lock`).
+- Status shown per quest: Running on server, Rate limited (resumes in ...), Paused, Completed
+  (confirmed by Discord).
+
+## Referrals, redeem codes and account status
+
+Registration accepts Gmail and Microsoft consumer email domains. Plus aliases and
+Gmail dot aliases are rejected. Referral codes are optional and generated for every
+new account. Administrators configure referral reward days, inspect referral
+transactions, create limited-use redeem codes, and suspend accounts temporarily or
+permanently. Redeem rewards extend `profiles.access_until`; account status is checked
+on every non-home route. All of this state is stored in the local SQLite database.
+
+## DM Auto-Responder (real listener)
+
+The switch on the DM Auto-Responder card saves instantly (no need to open the card) and the
+server-side engine in src/server/dm-responder-engine.server.ts does the work:
+
+- It keeps one Discord Gateway connection per account whose switch is ON, so it keeps answering
+  DMs with the browser closed. `python app.py` must stay running.
+- It needs a WebSocket: Node.js 22+ has one built in. On Node 20 run `npm install ws` once
+  (python app.py also does this automatically if node_modules/ws is missing).
+- Replies only to 1-on-1 DMs (never servers or group DMs, never bots or your own messages),
+  after a reading pause + typing indicator. There is no cooldown: every DM that passes the
+  selected mode gets a reply. Modes: all, new user only, whitelist (+ first reply only).
+- Settings are re-read for every message and again right before sending, so switching OFF
+  stops replies at once.
+- Sent replies and errors appear in the Logs tab as "DM Auto-Responder".
+- The card shows live status (Connecting / connected / Stopped). If Discord rejects the token the
+  account is marked invalid; re-verify it from the accounts list.
+- local_backend.py creates the dm_reply_history table (used by "First Reply Only") automatically.

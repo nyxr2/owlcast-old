@@ -1,0 +1,20 @@
+Nyxhost Safe DM v18.5
+
+Root cause of "only replies once":
+  dm_manager was treating auto_reply_cooldown_min as MINUTES and multiplying by 60.
+  Default 60 → 3600s lockout after the first reply. Fixed: value is now SECONDS
+  (default 3s debounce). With no mode options on, every new DM gets a reply.
+
+Mutual exclusion (UI + server):
+  - Reply Once  XOR  Reply Only New User
+  - Reply Once  XOR  Whitelist
+  - Reply Only New User  XOR  Whitelist
+  Enabling one clears the others.
+
+UI:
+  Three options sit in one horizontal row (wrap on narrow screens).
+
+Still in place from 18.4:
+  - Responder stays alive after replies (no process death on transient errors)
+  - Reply Once = session-scoped once-per-peer
+  - msg_sender.py safe gateway channel sender

@@ -1,0 +1,19 @@
+Nyxhost Safe DM v18.8 — campaigns actually send
+
+Why Sent stayed 0 / Next: Casting...
+  Node campaign-engine was set to GATEWAY_SENDER_ONLY (no REST sends).
+  Actual sends depend on msg_manager.py → msg_sender.py.
+  If msg_manager was not running, nothing ever posted.
+
+Fixes:
+  1) local_backend auto-starts dm_manager + msg_manager on API boot
+     (PID files, restart-safe). Works even if app.py is old.
+  2) msg_sender bumps campaigns.sent_count after every successful send
+     so the UI counter moves.
+  3) Min interval 1s (matches "Every 1 seconds" campaigns).
+  4) msg_sender still: one tasks.loop per channel, no typing/presence/jitter.
+
+After install: fully stop the stack, start again (python app.py or your
+usual Termux start). Confirm logs:
+  .msg_manager.log  → "started campaign=..."
+  .msg_sender_<id>.log → "Logged in" / "Message sent successfully"
